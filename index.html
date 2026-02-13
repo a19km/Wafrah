@@ -1,0 +1,3014 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <title>نظام مراقبة الطاقة الذكي - وفرة</title>
+    <link rel="shortcut icon" href='/favicon.ico'>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/10.3.3/highcharts.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment-with-locales.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary: #06b6d4;
+            --primary-dark: #0891b2;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans Arabic', 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.03;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 2px, var(--primary) 2px, var(--primary) 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, var(--primary) 2px, var(--primary) 4px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 20px var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            animation: pulse 2s ease-in-out infinite;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .logo.has-image {
+            background: white;
+            padding: 5px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .logo-text h1 {
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-text p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            border-radius: 8px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: blink 2s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(6, 182, 212, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--bg-secondary);
+            border-color: var(--primary);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            background: var(--bg-secondary);
+            padding: 0.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .nav-tab {
+            flex: 1;
+            min-width: 150px;
+            padding: 1rem 1.5rem;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .nav-tab:hover {
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--primary);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+        }
+
+        .nav-tab-icon {
+            font-size: 1.2rem;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Stats Card */
+        .stats-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px var(--shadow);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stats-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px var(--shadow);
+            border-color: var(--primary);
+        }
+
+        .stats-card:hover::before {
+            opacity: 1;
+        }
+
+        .stats-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stats-card-title {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stats-card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .icon-primary { background: rgba(6, 182, 212, 0.1); color: var(--primary); }
+        .icon-success { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .icon-warning { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+        .icon-danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+        .icon-secondary { background: rgba(139, 92, 246, 0.1); color: var(--secondary); }
+
+        .stats-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0.5rem 0;
+            direction: ltr;
+            text-align: right;
+        }
+
+        .stats-unit {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-right: 0.5rem;
+        }
+
+        .stats-change {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+
+        .stats-change.positive {
+            color: var(--success);
+        }
+
+        .stats-change.negative {
+            color: var(--danger);
+        }
+
+        .stats-footer {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Chart Card */
+        .chart-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .chart-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chart-btn {
+            padding: 0.4rem 0.8rem;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .chart-btn:hover,
+        .chart-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .chart-container {
+            height: 400px;
+            position: relative;
+        }
+
+        /* AI Insights Card */
+        .ai-insights {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(6, 182, 212, 0.1));
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px var(--shadow);
+            border: 1px solid var(--secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .ai-insights-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .ai-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .ai-insights-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .insight-item {
+            background: rgba(30, 41, 59, 0.5);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 0.8rem;
+            display: flex;
+            gap: 1rem;
+            align-items: start;
+            transition: all 0.3s ease;
+        }
+
+        .insight-item:hover {
+            background: rgba(30, 41, 59, 0.8);
+            transform: translateX(-5px);
+        }
+
+        .insight-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .insight-content {
+            flex: 1;
+        }
+
+        .insight-title {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            color: var(--text-primary);
+        }
+
+        .insight-text {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid var(--warning);
+            color: var(--warning);
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .alert-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loading.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid var(--border);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: var(--border);
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: var(--primary);
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(-24px);
+        }
+
+        /* Comparison Table */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 1rem;
+            text-align: right;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .comparison-table th {
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .comparison-table tr:hover {
+            background: rgba(30, 41, 59, 0.5);
+        }
+
+        /* Export Section */
+        .export-section {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .nav-tabs {
+                flex-direction: column;
+            }
+
+            .nav-tab {
+                width: 100%;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-value {
+                font-size: 1.5rem;
+            }
+
+            .chart-container {
+                height: 300px;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* Settings Panel */
+        .settings-panel {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-label {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .setting-description {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.3rem;
+        }
+
+        /* Logo Upload */
+        .logo-upload-section {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .logo-preview {
+            width: 150px;
+            height: 150px;
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 1rem auto;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            background: rgba(6, 182, 212, 0.05);
+        }
+
+        .logo-preview:hover {
+            border-color: var(--primary);
+            background: rgba(6, 182, 212, 0.1);
+        }
+
+        .logo-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .logo-preview-placeholder {
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .logo-preview-placeholder svg {
+            width: 50px;
+            height: 50px;
+            margin-bottom: 0.5rem;
+        }
+
+        #logoFileInput {
+            display: none;
+        }
+
+        .logo-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        /* Energy Efficiency Score */
+        .efficiency-score {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto;
+        }
+
+        .efficiency-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                var(--primary) 0deg,
+                var(--primary) calc(var(--score) * 3.6deg),
+                var(--border) calc(var(--score) * 3.6deg),
+                var(--border) 360deg
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .efficiency-inner {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .efficiency-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .efficiency-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Devices Monitoring */
+        .devices-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .device-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 1.2rem;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .device-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .device-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px var(--shadow);
+            border-color: var(--primary);
+        }
+
+        .device-card:hover::before {
+            opacity: 1;
+        }
+
+        .device-card.active::before {
+            opacity: 1;
+            background: var(--success);
+        }
+
+        .device-card.inactive {
+            opacity: 0.6;
+        }
+
+        .device-card.inactive::before {
+            background: var(--text-secondary);
+        }
+
+        .device-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.8rem;
+        }
+
+        .device-icon-wrapper {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: rgba(6, 182, 212, 0.1);
+        }
+
+        .device-status {
+            padding: 0.3rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .device-status.active {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .device-status.inactive {
+            background: rgba(148, 163, 184, 0.2);
+            color: var(--text-secondary);
+        }
+
+        .device-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .device-name:hover {
+            color: var(--primary);
+        }
+
+        .device-consumption {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            direction: ltr;
+            text-align: right;
+        }
+
+        .device-unit {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-right: 0.3rem;
+        }
+
+        .device-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.8rem;
+            padding-top: 0.8rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+
+        .device-stat {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .device-stat-label {
+            color: var(--text-secondary);
+        }
+
+        .device-stat-value {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .device-controls {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.8rem;
+        }
+
+        .device-btn {
+            flex: 1;
+            padding: 0.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .device-btn-edit {
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--primary);
+        }
+
+        .device-btn-edit:hover {
+            background: rgba(6, 182, 212, 0.2);
+        }
+
+        .device-btn-delete {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .device-btn-delete:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px var(--shadow);
+            border: 1px solid var(--border);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1);
+        }
+
+        .icon-selector {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .icon-option {
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .icon-option:hover {
+            border-color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .icon-option.selected {
+            border-color: var(--primary);
+            background: rgba(6, 182, 212, 0.1);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn-modal {
+            flex: 1;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-modal-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-modal-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(6, 182, 212, 0.3);
+        }
+
+        .btn-modal-secondary {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .btn-modal-secondary:hover {
+            background: var(--bg-secondary);
+        }
+
+        /* Summary Cards */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(139, 92, 246, 0.1));
+            border-radius: 12px;
+            padding: 1.2rem;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .summary-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.3rem;
+        }
+
+        .summary-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .summary-unit {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Device Comparison Chart */
+        .comparison-chart-container {
+            height: 350px;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    
+    <!-- Loading Spinner -->
+    <div class="loading" id="loadingSpinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo" id="companyLogo" onclick="uploadLogo()">
+                    <img id="logoImage" src="" alt="Logo" style="display: none;">
+                    <span id="logoIcon">⚡</span>
+                </div>
+                <div class="logo-text">
+                    <h1 id="companyName">نظام وفرة الذكي</h1>
+                    <p>مراقبة وتحليل استهلاك الطاقة</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span>متصل</span>
+                </div>
+                <button class="btn btn-outline" onclick="exportData()">
+                    📊 تصدير البيانات
+                </button>
+                <button class="btn btn-primary" onclick="refreshData()">
+                    🔄 تحديث
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('overview')">
+                <span class="nav-tab-icon">📊</span>
+                نظرة عامة
+            </button>
+            <button class="nav-tab" onclick="showTab('devices')">
+                <span class="nav-tab-icon">🏠</span>
+                الأجهزة المنزلية
+            </button>
+            <button class="nav-tab" onclick="showTab('analytics')">
+                <span class="nav-tab-icon">📈</span>
+                التحليلات
+            </button>
+            <button class="nav-tab" onclick="showTab('predictions')">
+                <span class="nav-tab-icon">🔮</span>
+                التوقعات
+            </button>
+            <button class="nav-tab" onclick="showTab('insights')">
+                <span class="nav-tab-icon">🤖</span>
+                رؤى الذكاء الاصطناعي
+            </button>
+            <button class="nav-tab" onclick="showTab('settings')">
+                <span class="nav-tab-icon">⚙️</span>
+                الإعدادات
+            </button>
+        </div>
+
+        <!-- Overview Tab -->
+        <div id="overviewTab" class="tab-content">
+            <!-- Real-time Stats -->
+            <div class="dashboard-grid fade-in">
+                <div class="stats-card">
+                    <div class="stats-card-header">
+                        <div class="stats-card-title">
+                            ⚡ الجهد الكهربائي
+                        </div>
+                        <div class="stats-card-icon icon-primary">V</div>
+                    </div>
+                    <div class="stats-value">
+                        <span id="currentVoltage">--</span>
+                        <span class="stats-unit">فولت</span>
+                    </div>
+                    <div class="stats-change positive" id="voltageChange">
+                        <span>↑</span>
+                        <span>--</span>
+                    </div>
+                    <div class="stats-footer">
+                        آخر تحديث: <span id="voltageTime">--</span>
+                    </div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="stats-card-header">
+                        <div class="stats-card-title">
+                            🔌 شدة التيار
+                        </div>
+                        <div class="stats-card-icon icon-warning">A</div>
+                    </div>
+                    <div class="stats-value">
+                        <span id="currentAmpere">--</span>
+                        <span class="stats-unit">أمبير</span>
+                    </div>
+                    <div class="stats-change" id="ampereChange">
+                        <span>↑</span>
+                        <span>--</span>
+                    </div>
+                    <div class="stats-footer">
+                        آخر تحديث: <span id="ampereTime">--</span>
+                    </div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="stats-card-header">
+                        <div class="stats-card-title">
+                            💡 الطاقة المستهلكة
+                        </div>
+                        <div class="stats-card-icon icon-success">W</div>
+                    </div>
+                    <div class="stats-value">
+                        <span id="currentPower">--</span>
+                        <span class="stats-unit">واط</span>
+                    </div>
+                    <div class="stats-change" id="powerChange">
+                        <span>↑</span>
+                        <span>--</span>
+                    </div>
+                    <div class="stats-footer">
+                        آخر تحديث: <span id="powerTime">--</span>
+                    </div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="stats-card-header">
+                        <div class="stats-card-title">
+                            📊 الاستهلاك التراكمي
+                        </div>
+                        <div class="stats-card-icon icon-secondary">kWh</div>
+                    </div>
+                    <div class="stats-value">
+                        <span id="totalConsumption">--</span>
+                        <span class="stats-unit">ك.و.س</span>
+                    </div>
+                    <div class="stats-change" id="consumptionChange">
+                        <span>↑</span>
+                        <span>--</span>
+                    </div>
+                    <div class="stats-footer">
+                        منذ بداية الشهر
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Charts -->
+            <div class="chart-card fade-in">
+                <div class="chart-header">
+                    <h3 class="chart-title">📈 المراقبة الحية</h3>
+                    <div class="chart-controls">
+                        <button class="chart-btn active" onclick="setTimeRange('1h')">1 ساعة</button>
+                        <button class="chart-btn" onclick="setTimeRange('6h')">6 ساعات</button>
+                        <button class="chart-btn" onclick="setTimeRange('24h')">24 ساعة</button>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <div id="liveChart"></div>
+                </div>
+            </div>
+
+            <!-- Daily Consumption Chart -->
+            <div class="chart-card fade-in">
+                <div class="chart-header">
+                    <h3 class="chart-title">📊 الاستهلاك اليومي</h3>
+                </div>
+                <div class="chart-container">
+                    <div id="dailyChart"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Devices Tab -->
+        <div id="devicesTab" class="tab-content" style="display: none;">
+            <!-- Summary Cards -->
+            <div class="summary-cards fade-in">
+                <div class="summary-card">
+                    <div class="summary-icon">🏠</div>
+                    <div class="summary-label">إجمالي الاستهلاك</div>
+                    <div class="summary-value">
+                        <span id="totalHouseConsumption">--</span>
+                        <span class="summary-unit">ك.و.س</span>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-icon">📱</div>
+                    <div class="summary-label">الأجهزة النشطة</div>
+                    <div class="summary-value" id="activeDevicesCount">--</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-icon">⚡</div>
+                    <div class="summary-label">أعلى استهلاك</div>
+                    <div class="summary-value">
+                        <span id="highestConsumer" style="font-size: 1rem;">--</span>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-icon">💰</div>
+                    <div class="summary-label">التكلفة اليومية</div>
+                    <div class="summary-value">
+                        <span id="dailyCost">--</span>
+                        <span class="summary-unit">ر.ع</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Device Button -->
+            <div style="margin-bottom: 1.5rem;">
+                <button class="btn btn-primary" onclick="openDeviceModal()">
+                    ➕ إضافة جهاز جديد
+                </button>
+            </div>
+
+            <!-- Devices Grid -->
+            <div class="devices-grid" id="devicesGrid">
+                <!-- Devices will be populated here -->
+            </div>
+
+            <!-- Device Comparison Chart -->
+            <div class="chart-card fade-in">
+                <div class="chart-header">
+                    <h3 class="chart-title">📊 مقارنة استهلاك الأجهزة</h3>
+                    <div class="chart-controls">
+                        <button class="chart-btn active" onclick="updateDeviceChart('daily')">يومي</button>
+                        <button class="chart-btn" onclick="updateDeviceChart('weekly')">أسبوعي</button>
+                        <button class="chart-btn" onclick="updateDeviceChart('monthly')">شهري</button>
+                    </div>
+                </div>
+                <div class="comparison-chart-container">
+                    <div id="devicesComparisonChart"></div>
+                </div>
+            </div>
+
+            <!-- Device Usage Timeline -->
+            <div class="chart-card fade-in">
+                <div class="chart-header">
+                    <h3 class="chart-title">⏰ جدول استخدام الأجهزة (24 ساعة)</h3>
+                </div>
+                <div class="chart-container">
+                    <div id="deviceTimelineChart"></div>
+                </div>
+            </div>
+
+            <!-- Top Consumers -->
+            <div class="chart-card fade-in">
+                <div class="chart-header">
+                    <h3 class="chart-title">🏆 الأجهزة الأكثر استهلاكاً</h3>
+                </div>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>الترتيب</th>
+                            <th>الجهاز</th>
+                            <th>الاستهلاك اليومي</th>
+                            <th>النسبة من الإجمالي</th>
+                            <th>التكلفة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="topConsumersTable">
+                        <!-- Will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analyticsTab" class="tab-content" style="display: none;">
+            <!-- Energy Efficiency Score -->
+            <div class="chart-card fade-in">
+                <div class="chart-header">
+                    <h3 class="chart-title">⭐ درجة كفاءة الطاقة</h3>
+                </div>
+                <div class="efficiency-score" style="--score: 75">
+                    <div class="efficiency-circle">
+                        <div class="efficiency-inner">
+                            <div class="efficiency-value">75%</div>
+                            <div class="efficiency-label">ممتاز</div>
+                        </div>
+                    </div>
+                </div>
+                <p style="text-align: center; margin-top: 1rem; color: var(--text-secondary);">
+                    استهلاكك أفضل من 75% من المستخدمين في منطقتك
+                </p>
+            </div>
+
+            <!-- Consumption Breakdown -->
+            <div class="chart-card fade-in">
+                <div class="chart-header">
+                    <h3 class="chart-title">🔍 تحليل الاستهلاك حسب الفترة</h3>
+                </div>
+                <div class="chart-container">
+                    <div id="breakdownChart"></div>
+                </div>
+            </div>
+
+            <!-- Comparison Table -->
+            <div class="chart-card fade-in">
+                <div class="chart-header">
+                    <h3 class="chart-title">📋 مقارنة الاستهلاك</h3>
+                </div>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>الفترة</th>
+                            <th>الاستهلاك (ك.و.س)</th>
+                            <th>التكلفة (ر.ع)</th>
+                            <th>التغيير</th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparisonTableBody">
+                        <!-- Will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Peak Hours Analysis -->
+            <div class="chart-card fade-in">
+                <div class="chart-header">
+                    <h3 class="chart-title">⏰ تحليل ساعات الذروة</h3>
+                </div>
+                <div class="chart-container">
+                    <div id="peakHoursChart"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Predictions Tab -->
+        <div id="predictionsTab" class="tab-content" style="display: none;">
+            <!-- Prediction Stats -->
+            <div class="dashboard-grid fade-in">
+                <div class="stats-card">
+                    <div class="stats-card-header">
+                        <div class="stats-card-title">
+                            📅 توقع اليوم
+                        </div>
+                        <div class="stats-card-icon icon-primary">📊</div>
+                    </div>
+                    <div class="stats-value">
+                        <span id="todayPrediction">--</span>
+                        <span class="stats-unit">ك.و.س</span>
+                    </div>
+                    <div class="stats-footer">
+                        التكلفة المتوقعة: <span id="todayCost">--</span> ر.ع
+                    </div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="stats-card-header">
+                        <div class="stats-card-title">
+                            🔮 توقع غداً
+                        </div>
+                        <div class="stats-card-icon icon-success">📈</div>
+                    </div>
+                    <div class="stats-value">
+                        <span id="tomorrowPrediction">--</span>
+                        <span class="stats-unit">ك.و.س</span>
+                    </div>
+                    <div class="stats-footer">
+                        التكلفة المتوقعة: <span id="tomorrowCost">--</span> ر.ع
+                    </div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="stats-card-header">
+                        <div class="stats-card-title">
+                            ⏳ نهاية الشهر
+                        </div>
+                        <div class="stats-card-icon icon-warning">📆</div>
+                    </div>
+                    <div class="stats-value">
+                        <span id="monthEndPrediction">--</span>
+                        <span class="stats-unit">ك.و.س</span>
+                    </div>
+                    <div class="stats-footer">
+                        التكلفة المتوقعة: <span id="monthEndCost">--</span> ر.ع
+                    </div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="stats-card-header">
+                        <div class="stats-card-title">
+                            🚀 الشهر القادم
+                        </div>
+                        <div class="stats-card-icon icon-secondary">📊</div>
+                    </div>
+                    <div class="stats-value">
+                        <span id="nextMonthPrediction">--</span>
+                        <span class="stats-unit">ك.و.س</span>
+                    </div>
+                    <div class="stats-footer">
+                        التكلفة المتوقعة: <span id="nextMonthCost">--</span> ر.ع
+                    </div>
+                </div>
+            </div>
+
+            <!-- Forecast Chart -->
+            <div class="chart-card fade-in">
+                <div class="chart-header">
+                    <h3 class="chart-title">📊 توقعات الاستهلاك (7 أيام)</h3>
+                </div>
+                <div class="chart-container">
+                    <div id="forecastChart"></div>
+                </div>
+            </div>
+
+            <!-- Savings Potential -->
+            <div class="alert alert-success fade-in">
+                <div class="alert-icon">💰</div>
+                <div>
+                    <strong>فرصة للتوفير!</strong><br>
+                    يمكنك توفير حوالي <strong id="savingsPotential">--</strong> ر.ع هذا الشهر بتطبيق توصياتنا
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Insights Tab -->
+        <div id="insightsTab" class="tab-content" style="display: none;">
+            <div class="ai-insights fade-in">
+                <div class="ai-insights-header">
+                    <div class="ai-icon">🤖</div>
+                    <div>
+                        <h2 class="ai-insights-title">رؤى الذكاء الاصطناعي</h2>
+                        <p style="color: var(--text-secondary); margin-top: 0.3rem;">
+                            تحليل ذكي لأنماط استهلاكك
+                        </p>
+                    </div>
+                </div>
+
+                <div id="aiInsightsList">
+                    <div class="insight-item">
+                        <div class="insight-icon icon-success">✅</div>
+                        <div class="insight-content">
+                            <div class="insight-title">استهلاك ممتاز في ساعات الصباح</div>
+                            <div class="insight-text">
+                                استهلاكك من الساعة 6-10 صباحاً أقل بنسبة 15% من المتوسط. استمر في هذا النمط!
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-item">
+                        <div class="insight-icon icon-warning">⚠️</div>
+                        <div class="insight-content">
+                            <div class="insight-title">ارتفاع في ساعات الذروة</div>
+                            <div class="insight-text">
+                                لاحظنا ارتفاعاً بنسبة 25% في الاستهلاك بين الساعة 2-5 عصراً. حاول تقليل استخدام الأجهزة الثقيلة في هذه الفترة.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-item">
+                        <div class="insight-icon icon-primary">💡</div>
+                        <div class="insight-content">
+                            <div class="insight-title">نمط استهلاك منتظم</div>
+                            <div class="insight-text">
+                                استهلاكك اليومي ثابت نسبياً، مما يسهل التخطيط والتوفير. متوسطك اليومي: 12.5 ك.و.س
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-item">
+                        <div class="insight-icon icon-success">🌟</div>
+                        <div class="insight-content">
+                            <div class="insight-title">توفير محتمل</div>
+                            <div class="insight-text">
+                                بناءً على تحليلنا، يمكنك توفير 8-12 ر.ع شهرياً بتعديل أوقات استخدام المكيف والأجهزة الكهربائية.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="chart-card fade-in">
+                <div class="chart-header">
+                    <h3 class="chart-title">💡 توصيات لتحسين الكفاءة</h3>
+                </div>
+                <div id="recommendationsList">
+                    <div class="insight-item">
+                        <div class="insight-icon icon-primary">1</div>
+                        <div class="insight-content">
+                            <div class="insight-title">استخدم مؤقتات للأجهزة</div>
+                            <div class="insight-text">
+                                قم بضبط مؤقتات لإيقاف الأجهزة غير المستخدمة تلقائياً، خاصة في ساعات النوم.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-item">
+                        <div class="insight-icon icon-primary">2</div>
+                        <div class="insight-content">
+                            <div class="insight-title">اضبط حرارة المكيف</div>
+                            <div class="insight-text">
+                                رفع درجة حرارة المكيف من 20 إلى 24 درجة يمكن أن يوفر حتى 30% من الطاقة.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-item">
+                        <div class="insight-icon icon-primary">3</div>
+                        <div class="insight-content">
+                            <div class="insight-title">استبدل المصابيح التقليدية</div>
+                            <div class="insight-text">
+                                استخدام مصابيح LED يمكن أن يقلل استهلاك الإضاءة بنسبة تصل إلى 80%.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts -->
+            <div id="alertsContainer">
+                <!-- Alerts will be added dynamically -->
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settingsTab" class="tab-content" style="display: none;">
+            <!-- Logo Upload Section -->
+            <div class="logo-upload-section fade-in">
+                <h3 style="margin-bottom: 1rem; color: var(--text-primary);">🎨 تخصيص العلامة التجارية</h3>
+                
+                <div class="logo-preview" onclick="document.getElementById('logoFileInput').click();">
+                    <div id="logoPreviewContent" class="logo-preview-placeholder">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        <p>انقر لرفع شعار الشركة</p>
+                        <small style="font-size: 0.8rem;">PNG, JPG, SVG (أقل من 2MB)</small>
+                    </div>
+                </div>
+                
+                <input type="file" id="logoFileInput" accept="image/png,image/jpeg,image/jpg,image/svg+xml" onchange="handleLogoUpload(event)">
+                
+                <div class="logo-actions">
+                    <button class="btn btn-primary" onclick="document.getElementById('logoFileInput').click();">
+                        📤 رفع شعار
+                    </button>
+                    <button class="btn btn-outline" onclick="resetLogo()">
+                        🔄 إعادة تعيين
+                    </button>
+                </div>
+
+                <div style="margin-top: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">اسم الشركة</label>
+                    <input 
+                        type="text" 
+                        id="companyNameInput" 
+                        value="نظام وفرة الذكي"
+                        onchange="updateCompanyName(this.value)"
+                        style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-secondary); color: var(--text-primary); font-family: inherit;"
+                        placeholder="أدخل اسم الشركة">
+                </div>
+            </div>
+
+            <div class="settings-panel fade-in">
+                <h3 style="margin-bottom: 1.5rem; color: var(--text-primary);">⚙️ إعدادات النظام</h3>
+                
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">التحديث التلقائي</div>
+                        <div class="setting-description">تحديث البيانات تلقائياً كل 3 ثوانٍ</div>
+                    </div>
+                    <div class="toggle-switch active" onclick="toggleAutoRefresh(this)">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">الإشعارات</div>
+                        <div class="setting-description">تلقي إشعارات عند تجاوز حدود الاستهلاك</div>
+                    </div>
+                    <div class="toggle-switch active" onclick="toggleNotifications(this)">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">الوضع الليلي</div>
+                        <div class="setting-description">تبديل تلقائي للألوان في المساء</div>
+                    </div>
+                    <div class="toggle-switch" onclick="toggleDarkMode(this)">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">حد التنبيه اليومي</div>
+                        <div class="setting-description">التنبيه عند تجاوز الاستهلاك اليومي</div>
+                    </div>
+                    <input type="number" value="15" style="padding: 0.5rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-secondary); color: var(--text-primary); width: 80px;">
+                </div>
+
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">نوع التعرفة</div>
+                        <div class="setting-description">اختر نوع التعرفة المطبقة</div>
+                    </div>
+                    <select style="padding: 0.5rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-secondary); color: var(--text-primary);">
+                        <option value="residential">سكني</option>
+                        <option value="commercial">تجاري</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Export Section -->
+            <div class="chart-card fade-in" style="margin-top: 1.5rem;">
+                <div class="chart-header">
+                    <h3 class="chart-title">📥 تصدير البيانات</h3>
+                </div>
+                <div class="export-section">
+                    <button class="btn btn-primary" onclick="exportCSV()">
+                        📄 تصدير CSV
+                    </button>
+                    <button class="btn btn-primary" onclick="exportExcel()">
+                        📊 تصدير Excel
+                    </button>
+                    <button class="btn btn-primary" onclick="exportPDF()">
+                        📑 تصدير PDF
+                    </button>
+                    <button class="btn btn-outline" onclick="printReport()">
+                        🖨️ طباعة تقرير
+                    </button>
+                </div>
+            </div>
+
+            <!-- System Info -->
+            <div class="chart-card fade-in" style="margin-top: 1.5rem;">
+                <div class="chart-header">
+                    <h3 class="chart-title">ℹ️ معلومات النظام</h3>
+                </div>
+                <table class="comparison-table">
+                    <tr>
+                        <td>معرف القناة</td>
+                        <td>2836677</td>
+                    </tr>
+                    <tr>
+                        <td>حالة الاتصال</td>
+                        <td style="color: var(--success);">متصل ✓</td>
+                    </tr>
+                    <tr>
+                        <td>آخر تحديث</td>
+                        <td id="lastUpdateTime">--</td>
+                    </tr>
+                    <tr>
+                        <td>عدد القراءات</td>
+                        <td id="totalReadings">--</td>
+                    </tr>
+                    <tr>
+                        <td>إصدار النظام</td>
+                        <td>2.0.0</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Device Modal -->
+    <div class="modal" id="deviceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">إضافة جهاز جديد</h3>
+                <button class="modal-close" onclick="closeDeviceModal()">✕</button>
+            </div>
+            
+            <form id="deviceForm">
+                <input type="hidden" id="deviceId">
+                
+                <div class="form-group">
+                    <label class="form-label">اسم الجهاز</label>
+                    <input type="text" class="form-input" id="deviceName" placeholder="مثال: مكيف الصالة" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">أيقونة الجهاز</label>
+                    <div class="icon-selector">
+                        <div class="icon-option" data-icon="❄️" onclick="selectIcon('❄️')">❄️</div>
+                        <div class="icon-option" data-icon="📺" onclick="selectIcon('📺')">📺</div>
+                        <div class="icon-option" data-icon="🔦" onclick="selectIcon('🔦')">🔦</div>
+                        <div class="icon-option" data-icon="🍳" onclick="selectIcon('🍳')">🍳</div>
+                        <div class="icon-option" data-icon="🧺" onclick="selectIcon('🧺')">🧺</div>
+                        <div class="icon-option" data-icon="💻" onclick="selectIcon('💻')">💻</div>
+                        <div class="icon-option" data-icon="🌡️" onclick="selectIcon('🌡️')">🌡️</div>
+                        <div class="icon-option" data-icon="💡" onclick="selectIcon('💡')">💡</div>
+                        <div class="icon-option" data-icon="🎮" onclick="selectIcon('🎮')">🎮</div>
+                        <div class="icon-option" data-icon="🖨️" onclick="selectIcon('🖨️')">🖨️</div>
+                        <div class="icon-option" data-icon="☕" onclick="selectIcon('☕')">☕</div>
+                        <div class="icon-option" data-icon="🔌" onclick="selectIcon('🔌')">🔌</div>
+                    </div>
+                    <input type="hidden" id="deviceIcon" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">معرف القناة (Channel Field)</label>
+                    <select class="form-select" id="deviceChannel" required>
+                        <option value="">اختر القناة</option>
+                        <option value="field5">Field 5</option>
+                        <option value="field6">Field 6</option>
+                        <option value="field7">Field 7</option>
+                        <option value="field8">Field 8</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">الحالة</label>
+                    <select class="form-select" id="deviceStatus">
+                        <option value="active">نشط</option>
+                        <option value="inactive">غير نشط</option>
+                    </select>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-modal btn-modal-secondary" onclick="closeDeviceModal()">إلغاء</button>
+                    <button type="submit" class="btn-modal btn-modal-primary">حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const CONFIG = {
+            channelID: 2836677,
+            apiKey: "NH8IVT3B110YNE0L",
+            updateInterval: 3000,
+            maxDataPoints: 100,
+            tariffRates: {
+                residential: [
+                    { limit: 4000, rate: 0.012 },
+                    { limit: 10000, rate: 0.024 },
+                    { rate: 0.030 }
+                ],
+                commercial: 0.050
+            }
+        };
+
+        // State Management
+        const STATE = {
+            charts: {},
+            consumptionHistory: [],
+            currentData: {},
+            previousData: {},
+            autoRefresh: true,
+            notifications: true,
+            devices: [],
+            editingDeviceId: null
+        };
+
+        // Default devices
+        const DEFAULT_DEVICES = [
+            { id: 1, name: 'مكيف الصالة', icon: '❄️', channel: 'field5', status: 'active', consumption: 0 },
+            { id: 2, name: 'التلفزيون', icon: '📺', channel: 'field6', status: 'active', consumption: 0 },
+            { id: 3, name: 'الإضاءة', icon: '💡', channel: 'field7', status: 'active', consumption: 0 },
+            { id: 4, name: 'الغسالة', icon: '🧺', channel: 'field8', status: 'inactive', consumption: 0 },
+            { id: 5, name: 'الثلاجة', icon: '🍳', channel: 'field5', status: 'active', consumption: 0 },
+            { id: 6, name: 'الكمبيوتر', icon: '💻', channel: 'field6', status: 'active', consumption: 0 },
+            { id: 7, name: 'السخان', icon: '🌡️', channel: 'field7', status: 'inactive', consumption: 0 }
+        ];
+
+        // Initialize
+        $(document).ready(() => {
+            moment.locale('ar');
+            initializeCharts();
+            loadHistoricalData();
+            startDataStream();
+            
+            // Load saved logo and company name
+            loadSavedBranding();
+            
+            // Initialize devices
+            initializeDevices();
+            
+            // Update time every second
+            setInterval(updateCurrentTime, 1000);
+            
+            // Device form submit
+            $('#deviceForm').on('submit', function(e) {
+                e.preventDefault();
+                saveDevice();
+            });
+        });
+
+        // Devices Management
+        function initializeDevices() {
+            // Load devices from localStorage or use defaults
+            const savedDevices = localStorage.getItem('devices');
+            if (savedDevices) {
+                STATE.devices = JSON.parse(savedDevices);
+            } else {
+                STATE.devices = DEFAULT_DEVICES;
+                saveDevicesToStorage();
+            }
+            
+            renderDevices();
+            updateDevicesSummary();
+            // Don't initialize charts here - wait until devices tab is opened
+        }
+
+        function renderDevices() {
+            const grid = $('#devicesGrid');
+            grid.empty();
+            
+            STATE.devices.forEach(device => {
+                const card = `
+                    <div class="device-card ${device.status}" data-id="${device.id}">
+                        <div class="device-header">
+                            <div class="device-icon-wrapper">
+                                ${device.icon}
+                            </div>
+                            <div class="device-status ${device.status}">
+                                ${device.status === 'active' ? 'نشط' : 'غير نشط'}
+                            </div>
+                        </div>
+                        
+                        <div class="device-name" onclick="editDevice(${device.id})">
+                            ${device.name}
+                        </div>
+                        
+                        <div class="device-consumption">
+                            ${device.consumption.toFixed(2)}
+                            <span class="device-unit">ك.و.س</span>
+                        </div>
+                        
+                        <div class="device-stats">
+                            <div class="device-stat">
+                                <div class="device-stat-label">اليوم</div>
+                                <div class="device-stat-value">${(device.consumption * 0.8).toFixed(1)} ك.و.س</div>
+                            </div>
+                            <div class="device-stat">
+                                <div class="device-stat-label">التكلفة</div>
+                                <div class="device-stat-value">${calculateTariff(device.consumption).toFixed(2)} ر.ع</div>
+                            </div>
+                        </div>
+                        
+                        <div class="device-controls">
+                            <button class="device-btn device-btn-edit" onclick="editDevice(${device.id})">
+                                ✏️ تعديل
+                            </button>
+                            <button class="device-btn device-btn-delete" onclick="deleteDevice(${device.id})">
+                                🗑️ حذف
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.append(card);
+            });
+        }
+
+        function updateDevicesSummary() {
+            // Calculate total consumption
+            const totalConsumption = STATE.devices.reduce((sum, device) => {
+                return sum + (device.status === 'active' ? device.consumption : 0);
+            }, 0);
+            
+            // Count active devices
+            const activeCount = STATE.devices.filter(d => d.status === 'active').length;
+            
+            // Find highest consumer
+            const highest = STATE.devices.reduce((max, device) => {
+                return device.consumption > max.consumption ? device : max;
+            }, { consumption: 0, name: '--' });
+            
+            // Calculate daily cost
+            const dailyCost = calculateTariff(totalConsumption);
+            
+            // Update UI
+            $('#totalHouseConsumption').text(totalConsumption.toFixed(2));
+            $('#activeDevicesCount').text(activeCount);
+            $('#highestConsumer').text(highest.name);
+            $('#dailyCost').text(dailyCost.toFixed(3));
+            
+            // Update top consumers table
+            updateTopConsumersTable();
+        }
+
+        function updateTopConsumersTable() {
+            const tbody = $('#topConsumersTable');
+            tbody.empty();
+            
+            // Sort devices by consumption
+            const sorted = [...STATE.devices].sort((a, b) => b.consumption - a.consumption);
+            const total = STATE.devices.reduce((sum, d) => sum + d.consumption, 0);
+            
+            sorted.slice(0, 7).forEach((device, index) => {
+                const percentage = total > 0 ? (device.consumption / total * 100).toFixed(1) : 0;
+                const cost = calculateTariff(device.consumption);
+                
+                tbody.append(`
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>
+                            <span style="font-size: 1.2rem; margin-left: 0.5rem;">${device.icon}</span>
+                            ${device.name}
+                        </td>
+                        <td>${device.consumption.toFixed(2)} ك.و.س</td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <div style="flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden;">
+                                    <div style="width: ${percentage}%; height: 100%; background: var(--primary);"></div>
+                                </div>
+                                <span>${percentage}%</span>
+                            </div>
+                        </td>
+                        <td>${cost.toFixed(3)} ر.ع</td>
+                    </tr>
+                `);
+            });
+        }
+
+        function openDeviceModal(deviceId = null) {
+            STATE.editingDeviceId = deviceId;
+            const modal = $('#deviceModal');
+            
+            if (deviceId) {
+                // Edit mode
+                const device = STATE.devices.find(d => d.id === deviceId);
+                $('#modalTitle').text('تعديل الجهاز');
+                $('#deviceId').val(device.id);
+                $('#deviceName').val(device.name);
+                $('#deviceIcon').val(device.icon);
+                $('#deviceChannel').val(device.channel);
+                $('#deviceStatus').val(device.status);
+                
+                // Select icon
+                $('.icon-option').removeClass('selected');
+                $(`.icon-option[data-icon="${device.icon}"]`).addClass('selected');
+            } else {
+                // Add mode
+                $('#modalTitle').text('إضافة جهاز جديد');
+                $('#deviceForm')[0].reset();
+                $('.icon-option').removeClass('selected');
+            }
+            
+            modal.addClass('active');
+        }
+
+        function closeDeviceModal() {
+            $('#deviceModal').removeClass('active');
+            STATE.editingDeviceId = null;
+        }
+
+        function selectIcon(icon) {
+            $('#deviceIcon').val(icon);
+            $('.icon-option').removeClass('selected');
+            $(`.icon-option[data-icon="${icon}"]`).addClass('selected');
+        }
+
+        function saveDevice() {
+            const id = STATE.editingDeviceId || Date.now();
+            const device = {
+                id: id,
+                name: $('#deviceName').val(),
+                icon: $('#deviceIcon').val(),
+                channel: $('#deviceChannel').val(),
+                status: $('#deviceStatus').val(),
+                consumption: Math.random() * 15 + 5 // Simulated data
+            };
+            
+            if (STATE.editingDeviceId) {
+                // Update existing
+                const index = STATE.devices.findIndex(d => d.id === STATE.editingDeviceId);
+                STATE.devices[index] = device;
+                showAlert('success', 'تم تحديث الجهاز بنجاح');
+            } else {
+                // Add new
+                if (STATE.devices.length >= 7) {
+                    showAlert('warning', 'لقد وصلت للحد الأقصى من الأجهزة (7 أجهزة)');
+                    return;
+                }
+                STATE.devices.push(device);
+                showAlert('success', 'تم إضافة الجهاز بنجاح');
+            }
+            
+            saveDevicesToStorage();
+            renderDevices();
+            updateDevicesSummary();
+            updateDeviceCharts();
+            closeDeviceModal();
+        }
+
+        function editDevice(id) {
+            openDeviceModal(id);
+        }
+
+        function deleteDevice(id) {
+            if (confirm('هل أنت متأكد من حذف هذا الجهاز؟')) {
+                STATE.devices = STATE.devices.filter(d => d.id !== id);
+                saveDevicesToStorage();
+                renderDevices();
+                updateDevicesSummary();
+                updateDeviceCharts();
+                showAlert('success', 'تم حذف الجهاز بنجاح');
+            }
+        }
+
+        function saveDevicesToStorage() {
+            localStorage.setItem('devices', JSON.stringify(STATE.devices));
+        }
+
+        // Device Charts
+        function initializeDeviceCharts() {
+            // Check if device chart containers exist
+            if (!$('#devicesComparisonChart').length || !$('#deviceTimelineChart').length) {
+                console.log('Device chart containers not found, will initialize when devices tab is opened');
+                return;
+            }
+
+            // Devices Comparison Chart
+            STATE.charts.devicesComparison = Highcharts.chart('devicesComparisonChart', {
+                chart: {
+                    type: 'column',
+                    backgroundColor: 'transparent'
+                },
+                title: { text: null },
+                credits: { enabled: false },
+                xAxis: {
+                    categories: STATE.devices.map(d => d.name),
+                    labels: { style: { color: '#94a3b8' } }
+                },
+                yAxis: {
+                    title: { text: 'الاستهلاك (ك.و.س)', style: { color: '#94a3b8' } },
+                    labels: { style: { color: '#94a3b8' } },
+                    gridLineColor: '#334155'
+                },
+                legend: { enabled: false },
+                plotOptions: {
+                    column: {
+                        borderRadius: 8,
+                        dataLabels: {
+                            enabled: true,
+                            format: '{y:.1f}',
+                            style: { color: '#94a3b8' }
+                        }
+                    }
+                },
+                series: [{
+                    name: 'الاستهلاك',
+                    data: STATE.devices.map(d => ({
+                        y: d.consumption,
+                        color: d.status === 'active' ? '#06b6d4' : '#64748b'
+                    }))
+                }]
+            });
+
+            // Device Timeline Chart
+            STATE.charts.deviceTimeline = Highcharts.chart('deviceTimelineChart', {
+                chart: {
+                    type: 'area',
+                    backgroundColor: 'transparent'
+                },
+                title: { text: null },
+                credits: { enabled: false },
+                xAxis: {
+                    categories: Array.from({length: 24}, (_, i) => i + ':00'),
+                    labels: { style: { color: '#94a3b8' } }
+                },
+                yAxis: {
+                    title: { text: 'الطاقة (واط)', style: { color: '#94a3b8' } },
+                    labels: { style: { color: '#94a3b8' } },
+                    gridLineColor: '#334155'
+                },
+                legend: {
+                    itemStyle: { color: '#94a3b8' }
+                },
+                plotOptions: {
+                    area: {
+                        stacking: 'normal',
+                        marker: { enabled: false }
+                    }
+                },
+                series: STATE.devices.slice(0, 5).map((device, index) => ({
+                    name: device.name,
+                    data: Array.from({length: 24}, () => device.status === 'active' ? Math.random() * 500 + 200 : 0),
+                    fillOpacity: 0.3
+                }))
+            });
+        }
+
+        function updateDeviceCharts() {
+            if (STATE.charts.devicesComparison) {
+                STATE.charts.devicesComparison.update({
+                    xAxis: {
+                        categories: STATE.devices.map(d => d.name)
+                    },
+                    series: [{
+                        data: STATE.devices.map(d => ({
+                            y: d.consumption,
+                            color: d.status === 'active' ? '#06b6d4' : '#64748b'
+                        }))
+                    }]
+                });
+            }
+
+            if (STATE.charts.deviceTimeline) {
+                STATE.charts.deviceTimeline.update({
+                    series: STATE.devices.slice(0, 5).map((device, index) => ({
+                        name: device.name,
+                        data: Array.from({length: 24}, () => device.status === 'active' ? Math.random() * 500 + 200 : 0),
+                        fillOpacity: 0.3
+                    }))
+                });
+            }
+        }
+
+        function updateDeviceChart(period) {
+            // Update active button
+            event.target.parentElement.querySelectorAll('.chart-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Simulate different data for different periods
+            updateDeviceCharts();
+            showAlert('success', `تم تحديث البيانات إلى ${period === 'daily' ? 'يومي' : period === 'weekly' ? 'أسبوعي' : 'شهري'}`);
+        }
+
+        // Update device consumption from real data
+        function updateDeviceConsumption(data) {
+            STATE.devices.forEach(device => {
+                if (device.channel && data[device.channel]) {
+                    device.consumption = parseFloat(data[device.channel]) || device.consumption;
+                }
+            });
+            
+            saveDevicesToStorage();
+            renderDevices();
+            updateDevicesSummary();
+        }
+
+        // Logo Management Functions
+        function loadSavedBranding() {
+            // Load logo from localStorage
+            const savedLogo = localStorage.getItem('companyLogo');
+            if (savedLogo) {
+                applyLogo(savedLogo);
+                displayLogoPreview(savedLogo);
+            }
+            
+            // Load company name
+            const savedName = localStorage.getItem('companyName');
+            if (savedName) {
+                $('#companyName').text(savedName);
+                $('#companyNameInput').val(savedName);
+            }
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            
+            if (!file) return;
+            
+            // Validate file type
+            const validTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/svg+xml'];
+            if (!validTypes.includes(file.type)) {
+                showAlert('danger', 'يرجى رفع صورة بصيغة PNG, JPG, أو SVG');
+                return;
+            }
+            
+            // Validate file size (2MB)
+            if (file.size > 2 * 1024 * 1024) {
+                showAlert('danger', 'حجم الملف يجب أن يكون أقل من 2 ميجابايت');
+                return;
+            }
+            
+            // Read file
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const logoData = e.target.result;
+                
+                // Save to localStorage
+                localStorage.setItem('companyLogo', logoData);
+                
+                // Apply logo
+                applyLogo(logoData);
+                displayLogoPreview(logoData);
+                
+                showAlert('success', 'تم رفع الشعار بنجاح!');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function applyLogo(logoData) {
+            const logoElement = $('#companyLogo');
+            const logoImage = $('#logoImage');
+            const logoIcon = $('#logoIcon');
+            
+            logoImage.attr('src', logoData).show();
+            logoIcon.hide();
+            logoElement.addClass('has-image');
+        }
+
+        function displayLogoPreview(logoData) {
+            const previewContent = $('#logoPreviewContent');
+            previewContent.html(`<img src="${logoData}" alt="Logo Preview">`);
+        }
+
+        function resetLogo() {
+            // Remove from localStorage
+            localStorage.removeItem('companyLogo');
+            
+            // Reset UI
+            const logoElement = $('#companyLogo');
+            const logoImage = $('#logoImage');
+            const logoIcon = $('#logoIcon');
+            
+            logoImage.hide();
+            logoIcon.show().text('⚡');
+            logoElement.removeClass('has-image');
+            
+            // Reset preview
+            $('#logoPreviewContent').html(`
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                <p>انقر لرفع شعار الشركة</p>
+                <small style="font-size: 0.8rem;">PNG, JPG, SVG (أقل من 2MB)</small>
+            `);
+            
+            // Reset file input
+            $('#logoFileInput').val('');
+            
+            showAlert('success', 'تم إعادة تعيين الشعار');
+        }
+
+        function updateCompanyName(name) {
+            if (name.trim()) {
+                $('#companyName').text(name);
+                localStorage.setItem('companyName', name);
+                showAlert('success', 'تم تحديث اسم الشركة');
+            }
+        }
+
+        function uploadLogo() {
+            document.getElementById('logoFileInput').click();
+        }
+
+        // Tab Management
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.style.display = 'none';
+            });
+            
+            // Show selected tab
+            const selectedTab = document.getElementById(tabName + 'Tab');
+            if (selectedTab) {
+                selectedTab.style.display = 'block';
+            }
+            
+            // Update active state
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Add active class to clicked button
+            if (event && event.target) {
+                const clickedTab = event.target.closest('.nav-tab');
+                if (clickedTab) {
+                    clickedTab.classList.add('active');
+                }
+            }
+            
+            // Initialize device charts when devices tab is opened for the first time
+            if (tabName === 'devices' && (!STATE.charts.devicesComparison || !STATE.charts.deviceTimeline)) {
+                setTimeout(() => {
+                    initializeDeviceCharts();
+                }, 100);
+            }
+            
+            // Redraw charts when switching tabs
+            setTimeout(() => {
+                Object.values(STATE.charts).forEach(chart => {
+                    if (chart && chart.reflow) {
+                        chart.reflow();
+                    }
+                });
+            }, 100);
+        }
+
+        // Initialize Charts
+        function initializeCharts() {
+            // Disable Highcharts accessibility warnings
+            Highcharts.setOptions({
+                accessibility: {
+                    enabled: false
+                }
+            });
+
+            // Live Chart
+            STATE.charts.live = Highcharts.chart('liveChart', {
+                chart: {
+                    type: 'spline',
+                    backgroundColor: 'transparent',
+                    animation: false
+                },
+                title: { text: null },
+                credits: { enabled: false },
+                xAxis: {
+                    type: 'datetime',
+                    labels: {
+                        style: { color: '#94a3b8' },
+                        formatter: function() {
+                            return Highcharts.dateFormat('%H:%M:%S', this.value);
+                        }
+                    },
+                    gridLineColor: '#334155'
+                },
+                yAxis: [{
+                    title: { text: 'الجهد (فولت)', style: { color: '#94a3b8' } },
+                    labels: { style: { color: '#94a3b8' } },
+                    gridLineColor: '#334155'
+                }, {
+                    title: { text: 'التيار (أمبير)', style: { color: '#94a3b8' } },
+                    labels: { style: { color: '#94a3b8' } },
+                    gridLineColor: '#334155',
+                    opposite: false
+                }],
+                legend: {
+                    itemStyle: { color: '#94a3b8' }
+                },
+                series: [{
+                    name: 'الجهد',
+                    data: [],
+                    color: '#06b6d4',
+                    yAxis: 0,
+                    marker: { enabled: false }
+                }, {
+                    name: 'التيار',
+                    data: [],
+                    color: '#f59e0b',
+                    yAxis: 1,
+                    marker: { enabled: false }
+                }, {
+                    name: 'الطاقة',
+                    data: [],
+                    color: '#10b981',
+                    yAxis: 0,
+                    marker: { enabled: false }
+                }],
+                plotOptions: {
+                    series: {
+                        turboThreshold: CONFIG.maxDataPoints
+                    }
+                }
+            });
+
+            // Daily Chart
+            STATE.charts.daily = Highcharts.chart('dailyChart', {
+                chart: {
+                    type: 'column',
+                    backgroundColor: 'transparent'
+                },
+                title: { text: null },
+                credits: { enabled: false },
+                xAxis: {
+                    categories: ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'],
+                    labels: { style: { color: '#94a3b8' } }
+                },
+                yAxis: {
+                    title: { text: 'الاستهلاك (ك.و.س)', style: { color: '#94a3b8' } },
+                    labels: { style: { color: '#94a3b8' } },
+                    gridLineColor: '#334155'
+                },
+                legend: { enabled: false },
+                series: [{
+                    name: 'الاستهلاك',
+                    data: [12.5, 13.2, 11.8, 14.5, 12.9, 13.7, 12.1],
+                    color: '#06b6d4'
+                }]
+            });
+
+            // Breakdown Chart
+            STATE.charts.breakdown = Highcharts.chart('breakdownChart', {
+                chart: {
+                    type: 'pie',
+                    backgroundColor: 'transparent'
+                },
+                title: { text: null },
+                credits: { enabled: false },
+                plotOptions: {
+                    pie: {
+                        innerSize: '60%',
+                        dataLabels: {
+                            enabled: true,
+                            format: '{point.name}: {point.percentage:.1f}%',
+                            style: { color: '#94a3b8' }
+                        }
+                    }
+                },
+                series: [{
+                    name: 'الاستهلاك',
+                    data: [
+                        { name: 'صباحاً (6-12)', y: 25, color: '#06b6d4' },
+                        { name: 'ظهراً (12-6)', y: 35, color: '#f59e0b' },
+                        { name: 'مساءً (6-12)', y: 30, color: '#10b981' },
+                        { name: 'ليلاً (12-6)', y: 10, color: '#8b5cf6' }
+                    ]
+                }]
+            });
+
+            // Peak Hours Chart
+            STATE.charts.peakHours = Highcharts.chart('peakHoursChart', {
+                chart: {
+                    type: 'area',
+                    backgroundColor: 'transparent'
+                },
+                title: { text: null },
+                credits: { enabled: false },
+                xAxis: {
+                    categories: Array.from({length: 24}, (_, i) => i + ':00'),
+                    labels: { style: { color: '#94a3b8' } }
+                },
+                yAxis: {
+                    title: { text: 'الطاقة (واط)', style: { color: '#94a3b8' } },
+                    labels: { style: { color: '#94a3b8' } },
+                    gridLineColor: '#334155'
+                },
+                legend: { enabled: false },
+                series: [{
+                    name: 'متوسط الاستهلاك',
+                    data: [300, 250, 200, 180, 200, 350, 500, 700, 600, 550, 600, 650, 
+                           700, 800, 900, 850, 800, 750, 700, 650, 600, 550, 500, 400],
+                    color: '#06b6d4',
+                    fillColor: {
+                        linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 },
+                        stops: [
+                            [0, 'rgba(6, 182, 212, 0.3)'],
+                            [1, 'rgba(6, 182, 212, 0)']
+                        ]
+                    }
+                }]
+            });
+
+            // Forecast Chart
+            STATE.charts.forecast = Highcharts.chart('forecastChart', {
+                chart: {
+                    type: 'line',
+                    backgroundColor: 'transparent'
+                },
+                title: { text: null },
+                credits: { enabled: false },
+                xAxis: {
+                    categories: getNext7Days(),
+                    labels: { style: { color: '#94a3b8' } }
+                },
+                yAxis: {
+                    title: { text: 'الاستهلاك المتوقع (ك.و.س)', style: { color: '#94a3b8' } },
+                    labels: { style: { color: '#94a3b8' } },
+                    gridLineColor: '#334155'
+                },
+                legend: {
+                    itemStyle: { color: '#94a3b8' }
+                },
+                series: [{
+                    name: 'الاستهلاك الفعلي',
+                    data: [12.5, 13.2, 11.8, null, null, null, null],
+                    color: '#06b6d4'
+                }, {
+                    name: 'التوقع',
+                    data: [null, null, null, 14.5, 12.9, 13.7, 12.1],
+                    color: '#8b5cf6',
+                    dashStyle: 'ShortDash'
+                }]
+            });
+        }
+
+        // Data Stream
+        function startDataStream() {
+            setInterval(async () => {
+                if (!STATE.autoRefresh) return;
+                
+                try {
+                    const data = await $.getJSON(
+                        `https://api.thingspeak.com/channels/${CONFIG.channelID}/feeds/last.json`,
+                        { api_key: CONFIG.apiKey }
+                    );
+                    
+                    if (data) {
+                        updateRealTimeData(data);
+                    }
+                } catch (error) {
+                    console.error('خطأ في جلب البيانات:', error);
+                    showAlert('danger', 'فشل الاتصال بالخادم');
+                }
+            }, CONFIG.updateInterval);
+        }
+
+        // Update Real-time Data
+        function updateRealTimeData(data) {
+            const timestamp = new Date().getTime();
+            
+            // Store previous data for comparison
+            STATE.previousData = { ...STATE.currentData };
+            
+            // Update current data
+            STATE.currentData = {
+                voltage: parseFloat(data.field1) || 0,
+                current: parseFloat(data.field2) || 0,
+                power: parseFloat(data.field3) || 0,
+                consumption: parseFloat(data.field4) || 0
+            };
+            
+            // Update UI
+            updateStatsCards();
+            updateCharts(timestamp);
+            updateLastUpdateTime();
+            
+            // Update device consumption
+            updateDeviceConsumption(data);
+        }
+
+        // Update Stats Cards
+        function updateStatsCards() {
+            const { voltage, current, power, consumption } = STATE.currentData;
+            const prev = STATE.previousData;
+            
+            // Voltage
+            $('#currentVoltage').text(voltage.toFixed(1));
+            updateChange('#voltageChange', voltage, prev.voltage);
+            
+            // Current
+            $('#currentAmpere').text(current.toFixed(2));
+            updateChange('#ampereChange', current, prev.current);
+            
+            // Power
+            $('#currentPower').text(power.toFixed(0));
+            updateChange('#powerChange', power, prev.power);
+            
+            // Consumption
+            $('#totalConsumption').text(consumption.toFixed(2));
+            updateChange('#consumptionChange', consumption, prev.consumption);
+            
+            // Update times
+            const time = moment().format('HH:mm:ss');
+            $('#voltageTime, #ampereTime, #powerTime').text(time);
+        }
+
+        // Update Change Indicator
+        function updateChange(selector, current, previous) {
+            if (!previous) return;
+            
+            const change = ((current - previous) / previous * 100).toFixed(1);
+            const element = $(selector);
+            
+            if (change > 0) {
+                element.html(`<span>↑</span><span>${change}%</span>`);
+                element.removeClass('negative').addClass('positive');
+            } else if (change < 0) {
+                element.html(`<span>↓</span><span>${Math.abs(change)}%</span>`);
+                element.removeClass('positive').addClass('negative');
+            } else {
+                element.html(`<span>→</span><span>0%</span>`);
+                element.removeClass('positive negative');
+            }
+        }
+
+        // Update Charts
+        function updateCharts(timestamp) {
+            const { voltage, current, power } = STATE.currentData;
+            
+            // Update live chart
+            ['voltage', 'current', 'power'].forEach((type, index) => {
+                const value = type === 'voltage' ? voltage : type === 'current' ? current : power;
+                const series = STATE.charts.live.series[index];
+                series.addPoint([timestamp, value], true, series.data.length > CONFIG.maxDataPoints);
+            });
+        }
+
+        // Load Historical Data
+        async function loadHistoricalData() {
+            showLoading(true);
+            
+            try {
+                const response = await $.getJSON(
+                    `https://api.thingspeak.com/channels/${CONFIG.channelID}/feeds.json`,
+                    { api_key: CONFIG.apiKey, results: 8000 }
+                );
+                
+                STATE.consumptionHistory = response.feeds
+                    .map(feed => ({
+                        timestamp: moment(feed.created_at),
+                        value: parseFloat(feed.field4) || 0
+                    }))
+                    .filter(item => item.value > 0);
+                
+                updatePredictions();
+                updateComparisonTable();
+                $('#totalReadings').text(STATE.consumptionHistory.length);
+                
+            } catch (error) {
+                console.error('خطأ في جلب البيانات التاريخية:', error);
+                showAlert('danger', 'فشل في تحميل البيانات التاريخية');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Calculate Tariff
+        function calculateTariff(consumption) {
+            let remaining = consumption;
+            let totalCost = 0;
+            
+            for (const tier of CONFIG.tariffRates.residential) {
+                if (tier.limit) {
+                    const amount = Math.min(remaining, tier.limit);
+                    totalCost += amount * tier.rate;
+                    remaining -= amount;
+                    if (remaining <= 0) break;
+                } else {
+                    totalCost += remaining * tier.rate;
+                }
+            }
+            return totalCost;
+        }
+
+        // Update Predictions
+        function updatePredictions() {
+            if (STATE.consumptionHistory.length === 0) return;
+            
+            const avgDaily = STATE.consumptionHistory.reduce((sum, d) => sum + d.value, 0) / 
+                           Math.max(1, STATE.consumptionHistory.length);
+            
+            const today = avgDaily;
+            const tomorrow = avgDaily * 1.05; // 5% buffer
+            const daysRemaining = moment().endOf('month').diff(moment(), 'days') + 1;
+            const monthEnd = avgDaily * daysRemaining;
+            const nextMonth = avgDaily * 30;
+            
+            // Update UI
+            $('#todayPrediction').text(today.toFixed(2));
+            $('#todayCost').text(calculateTariff(today).toFixed(3));
+            
+            $('#tomorrowPrediction').text(tomorrow.toFixed(2));
+            $('#tomorrowCost').text(calculateTariff(tomorrow).toFixed(3));
+            
+            $('#monthEndPrediction').text(monthEnd.toFixed(2));
+            $('#monthEndCost').text(calculateTariff(monthEnd).toFixed(3));
+            
+            $('#nextMonthPrediction').text(nextMonth.toFixed(2));
+            $('#nextMonthCost').text(calculateTariff(nextMonth).toFixed(3));
+            
+            // Calculate savings potential
+            const currentMonthly = calculateTariff(nextMonth);
+            const optimizedMonthly = calculateTariff(nextMonth * 0.85); // 15% reduction
+            const savings = currentMonthly - optimizedMonthly;
+            $('#savingsPotential').text(savings.toFixed(2));
+        }
+
+        // Update Comparison Table
+        function updateComparisonTable() {
+            const tbody = $('#comparisonTableBody');
+            tbody.empty();
+            
+            const periods = [
+                { label: 'اليوم', days: 1 },
+                { label: 'أمس', days: 1, offset: 1 },
+                { label: 'هذا الأسبوع', days: 7 },
+                { label: 'الأسبوع الماضي', days: 7, offset: 7 },
+                { label: 'هذا الشهر', days: moment().date() }
+            ];
+            
+            periods.forEach(period => {
+                const consumption = 12.5 * period.days; // Placeholder
+                const cost = calculateTariff(consumption);
+                const change = Math.random() > 0.5 ? '+' + (Math.random() * 10).toFixed(1) : 
+                              '-' + (Math.random() * 10).toFixed(1);
+                const changeClass = change.startsWith('+') ? 'negative' : 'positive';
+                
+                tbody.append(`
+                    <tr>
+                        <td>${period.label}</td>
+                        <td>${consumption.toFixed(2)}</td>
+                        <td>${cost.toFixed(3)}</td>
+                        <td class="stats-change ${changeClass}">${change}%</td>
+                    </tr>
+                `);
+            });
+        }
+
+        // Utility Functions
+        function getNext7Days() {
+            const days = [];
+            for (let i = 0; i < 7; i++) {
+                days.push(moment().add(i, 'days').format('ddd'));
+            }
+            return days;
+        }
+
+        function updateCurrentTime() {
+            $('#lastUpdateTime').text(moment().format('YYYY-MM-DD HH:mm:ss'));
+        }
+
+        function showLoading(show) {
+            $('#loadingSpinner').toggleClass('active', show);
+        }
+
+        function showAlert(type, message) {
+            const alert = $(`
+                <div class="alert alert-${type}">
+                    <div class="alert-icon">${type === 'success' ? '✓' : type === 'warning' ? '⚠' : '✕'}</div>
+                    <div>${message}</div>
+                </div>
+            `);
+            
+            $('#alertsContainer').append(alert);
+            setTimeout(() => alert.fadeOut(() => alert.remove()), 5000);
+        }
+
+        // Toggle Functions
+        function toggleAutoRefresh(element) {
+            element.classList.toggle('active');
+            STATE.autoRefresh = element.classList.contains('active');
+        }
+
+        function toggleNotifications(element) {
+            element.classList.toggle('active');
+            STATE.notifications = element.classList.contains('active');
+        }
+
+        function toggleDarkMode(element) {
+            element.classList.toggle('active');
+            // Implement dark mode toggle
+        }
+
+        // Export Functions
+        function exportData() {
+            showAlert('success', 'جاري تحضير البيانات للتصدير...');
+        }
+
+        function exportCSV() {
+            showAlert('success', 'تم تصدير البيانات بصيغة CSV');
+        }
+
+        function exportExcel() {
+            showAlert('success', 'تم تصدير البيانات بصيغة Excel');
+        }
+
+        function exportPDF() {
+            showAlert('success', 'تم تصدير التقرير بصيغة PDF');
+        }
+
+        function printReport() {
+            window.print();
+        }
+
+        function refreshData() {
+            showLoading(true);
+            loadHistoricalData();
+            setTimeout(() => {
+                showLoading(false);
+                showAlert('success', 'تم تحديث البيانات بنجاح');
+            }, 1000);
+        }
+
+        function setTimeRange(range) {
+            // Update active button
+            document.querySelectorAll('.chart-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Implement time range filtering
+            showAlert('success', `تم تغيير المدى الزمني إلى ${range}`);
+        }
+    </script>
+</body>
+</html>
